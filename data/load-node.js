@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 const dir = dirname(fileURLToPath(import.meta.url))
 const read = (name) => JSON.parse(readFileSync(join(dir, `${name}.json`), 'utf8'))
 
-export const DATA_FILES = ['characters', 'actions', 'interactions', 'places', 'events', 'lines', 'conversations', 'notes', 'gifts']
+export const DATA_FILES = ['characters', 'actions', 'interactions', 'places', 'events', 'lines', 'conversations', 'notes', 'gifts', 'minions']
 
 export function loadData() {
   return Object.fromEntries(DATA_FILES.map((n) => [n, read(n)]))
