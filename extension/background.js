@@ -56,11 +56,24 @@ chrome.commands.onCommand.addListener(async (cmd, tab) => {
   } else await setTab(tab.id, true)
 })
 
-// "모든 탭" 모드로 설치·업데이트되면 이미 열려 있던 탭에도 바로 넣기
-chrome.runtime.onInstalled.addListener(async () => {
-  if (!(await settings()).allTabs) return
+// 열린 일반 탭 전부에 스크립트 넣기. 이미 있는 탭은 content.js 가 알아서 한 번만 돈다 (window.__momoPet)
+// chrome:// · whale:// · 웹 스토어 같은 페이지는 브라우저가 막아서 실패 → 조용히 넘어감
+async function injectAllTabs() {
   const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] })
   for (const tab of tabs) {
     chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['settings.js', 'content.js'] }).catch(() => {})
   }
+}
+
+// "모든 탭" 모드로 설치·업데이트되면 이미 열려 있던 탭에도 바로 넣기
+chrome.runtime.onInstalled.addListener(async () => {
+  if ((await settings()).allTabs) injectAllTabs()
+})
+
+// "모든 탭"을 새로 켜면, 설치 전부터 열려 있어 스크립트가 없는 탭에도 넣기 (새로고침 안 해도 뜨게)
+chrome.storage.onChanged.addListener((ch, area) => {
+  if (area !== 'local' || !ch[P.KEY]) return
+  const was = P.normalize(ch[P.KEY].oldValue).allTabs
+  const now = P.normalize(ch[P.KEY].newValue).allTabs
+  if (now && !was) injectAllTabs()
 })
