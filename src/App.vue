@@ -173,7 +173,8 @@ export default {
         try {
           world = createWorld({ data, seed: saved.seed })
           world.importState(saved.state)
-          away = Date.now() - saved.savedAt
+          // 일시정지로 닫았으면 비운 시간은 없던 걸로 (켰을 때 속도 설정과 상관없이)
+          away = saved.speed === 0 ? 0 : Date.now() - saved.savedAt
           const start = this.settings.startSpeed
           this.speed = start === 'last' ? saved.speed ?? 1 : Number(start)
         } catch {
@@ -187,8 +188,7 @@ export default {
       this.attach(world)
       // 현실 시각 모드: 지금 시각까지 맞춘다. 아니면 자리를 비운 만큼 따라잡는다
       if (this.realClock) this.syncReal()
-      // 일시정지로 닫았으면 집 안 시간도 멈춰 있어야 한다
-      else if (away > 60 * 1000 && this.speed > 0) this.catchUpAway(away)
+      else if (away > 60 * 1000) this.catchUpAway(away)
     },
     attach(world) {
       this.world = world
