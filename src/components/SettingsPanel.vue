@@ -51,6 +51,16 @@
             </label>
           </div>
         </fieldset>
+        <fieldset v-if="settings.clock !== 'real'" class="opt">
+          <legend>닫아 둔 사이</legend>
+          <div class="seg">
+            <label v-for="o in awayOptions" :key="o.v" :class="{ on: settings.away === o.v }">
+              <input type="radio" name="away" :value="o.v" :checked="settings.away === o.v" @change="set('away', o.v)">
+              {{ o.label }}
+            </label>
+          </div>
+          <p class="hint">{{ awayHint }}</p>
+        </fieldset>
 
         <h3>세이브</h3>
         <div class="opt">
@@ -122,6 +132,7 @@ export default {
       clockOptions: [{ v: 'game', label: '게임 시간' }, { v: 'real', label: '현실 시각에 맞추기' }],
       paceOptions: [{ v: 'normal', label: '보통' }, { v: 'slow', label: '조금 느리게' }, { v: 'slower', label: '느리게' }],
       speedOptions: [{ v: 'last', label: '마지막 속도' }, { v: '0', label: '일시정지' }, { v: '1', label: '1x' }, { v: '3', label: '3x' }],
+      awayOptions: [{ v: 'real', label: '현실만큼' }, { v: 'short', label: '1시간까지' }, { v: 'full', label: '빨리 감기' }, { v: 'off', label: '멈춤' }],
     }
   },
   computed: {
@@ -129,6 +140,14 @@ export default {
     paceHint() {
       const sec = tickMsOf(this.settings.pace) / 1000
       return `현실 ${sec}초가 집 안의 1분이에요. 1x 로 하루가 ${Math.round(sec * 24)}분 만에 지나가요. 쓰다듬기·간식 같은 기다림도 집 안 시간으로 세요.`
+    },
+    awayHint() {
+      return {
+        real: '닫아 둔 현실 시간만큼 집 안 시간도 흘러요. 현실에서 3시간 지났으면 집 안도 3시간 뒤예요. 일시정지로 닫으면 그대로 멈춰 있어요.',
+        short: '다시 열면 집 안 시간이 최대 1시간만 흘러 있어요. 일시정지로 닫으면 그대로 멈춰 있어요.',
+        full: '켜 둔 것처럼 시간 흐름 빠르기대로 다 흘러요 (현실 10분 = 집 안 약 10시간, 실제 8시간까지). 일시정지로 닫으면 그대로 멈춰 있어요.',
+        off: '닫아 둔 동안은 집 안 시간이 멈춰 있다가, 다시 열면 이어서 흘러요.',
+      }[this.settings.away]
     },
   },
   mounted() {

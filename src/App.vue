@@ -57,7 +57,7 @@ import { gaitOf } from './stage/emotes.js'
 import { ACT_FRAME_MS } from './sprites.js'
 import { frameRoute, pointOnRoute, routeLength, remainingRoute, destOf, WALK_PX_PER_MIN } from './stage/routes.js'
 import { loadSave, writeSave, clearSave, exportSave, parseSave, storeSave } from './game/save.js'
-import { loadSettings, writeSettings, BUBBLE_PRESETS, tickMsOf } from './game/settings.js'
+import { loadSettings, writeSettings, BUBBLE_PRESETS, tickMsOf, awayMsOf } from './game/settings.js'
 import { createSpecialLines } from './game/specialLines.js'
 import { createDiaryWriter } from './game/diaryWriter.js'
 import StoneStage from './components/StoneStage.vue'
@@ -173,7 +173,8 @@ export default {
         try {
           world = createWorld({ data, seed: saved.seed })
           world.importState(saved.state)
-          away = Date.now() - saved.savedAt
+          // 일시정지로 닫았으면 비운 시간은 없던 걸로 (켰을 때 속도 설정과 상관없이)
+          away = saved.speed === 0 ? 0 : Date.now() - saved.savedAt
           const start = this.settings.startSpeed
           this.speed = start === 'last' ? saved.speed ?? 1 : Number(start)
         } catch {
@@ -187,7 +188,7 @@ export default {
       this.attach(world)
       // 현실 시각 모드: 지금 시각까지 맞춘다. 아니면 자리를 비운 만큼 따라잡는다
       if (this.realClock) this.syncReal()
-      else if (away > 60 * 1000) this.runCatchUp(away, 1000 / this.tickMs)
+      else if (away > 60 * 1000) this.catchUpAway(away)
     },
     attach(world) {
       this.world = world
@@ -207,6 +208,13 @@ export default {
       this.cur = this.targets(this.snapshot)
       this.prev = this.cur
       this.positions = this.cur
+    },
+    // 자리를 비운 만큼 따라잡되, 설정(비운 시간)에 따라 상한을 둔다
+    catchUpAway(ms, speed = 1) {
+      const capped = awayMsOf(ms, this.settings.away, this.tickMs, speed)
+      this.acc = 0
+      if (capped >= this.tickMs) this.runCatchUp(capped, 1000 / this.tickMs)
+      else this.save()
     },
     // ms: 현실로 비운 시간. tps: 현실 1초에 몇 틱 (시간 흐름이 느리면 1보다 작다)
     runCatchUp(ms, tps = 1) {
@@ -284,7 +292,7 @@ export default {
         alpha = (now.getSeconds() * 1000 + now.getMilliseconds()) / 60000
       } else if (dt > 60 * 1000 && this.speed > 0) {
         // 탭이 오래 숨겨져 있었다면 부재 따라잡기
-        this.runCatchUp(dt * this.speed, 1000 / this.tickMs)
+        this.catchUpAway(dt, this.speed)
       } else if (this.speed > 0) {
         const tickMs = this.tickMs
         this.acc += Math.min(dt, 1000) * this.speed
