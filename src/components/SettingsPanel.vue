@@ -132,7 +132,7 @@ export default {
       clockOptions: [{ v: 'game', label: '게임 시간' }, { v: 'real', label: '현실 시각에 맞추기' }],
       paceOptions: [{ v: 'normal', label: '보통' }, { v: 'slow', label: '조금 느리게' }, { v: 'slower', label: '느리게' }],
       speedOptions: [{ v: 'last', label: '마지막 속도' }, { v: '0', label: '일시정지' }, { v: '1', label: '1x' }, { v: '3', label: '3x' }],
-      awayOptions: [{ v: 'short', label: '최대 1시간' }, { v: 'full', label: '그만큼 다 흐름' }, { v: 'off', label: '멈춰 있기' }],
+      awayOptions: [{ v: 'real', label: '현실만큼' }, { v: 'short', label: '1시간까지' }, { v: 'full', label: '빨리 감기' }, { v: 'off', label: '멈춤' }],
     }
   },
   computed: {
@@ -143,9 +143,10 @@ export default {
     },
     awayHint() {
       return {
-        short: '앱을 닫았다 다시 열면 집 안 시간이 최대 1시간만 흘러 있어요. 일시정지로 닫으면 그대로 멈춰 있어요.',
-        full: '닫아 둔 만큼 집 안 시간도 흘러요 (실제 8시간까지). 일시정지로 닫으면 그대로 멈춰 있어요.',
-        off: '앱을 닫아 둔 동안은 집 안 시간이 멈춰 있다가, 다시 열면 이어서 흘러요.',
+        real: '닫아 둔 현실 시간만큼 집 안 시간도 흘러요. 현실에서 3시간 지났으면 집 안도 3시간 뒤예요. 일시정지로 닫으면 그대로 멈춰 있어요.',
+        short: '다시 열면 집 안 시간이 최대 1시간만 흘러 있어요. 일시정지로 닫으면 그대로 멈춰 있어요.',
+        full: '켜 둔 것처럼 시간 흐름 빠르기대로 다 흘러요 (현실 10분 = 집 안 약 10시간, 실제 8시간까지). 일시정지로 닫으면 그대로 멈춰 있어요.',
+        off: '닫아 둔 동안은 집 안 시간이 멈춰 있다가, 다시 열면 이어서 흘러요.',
       }[this.settings.away]
     },
   },

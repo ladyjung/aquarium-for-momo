@@ -53,13 +53,19 @@ test('부재 따라잡기: 시간 흐름이 느리면 같은 현실 시간에 �
   assert.equal(b.catchUp(hour, { ticksPerSecond: 1000 / tickMsOf('slower') }).ticks, 1800)
 })
 
-test('닫아 둔 사이: 기본은 집 안 1시간까지만 따라잡는다', () => {
-  assert.equal(normalizeSettings({}).away, 'short')
-  assert.equal(normalizeSettings({ away: 'forever' }).away, 'short')
+test('닫아 둔 사이: 기본은 현실 시간만큼 흐른다', () => {
+  assert.equal(normalizeSettings({}).away, 'real')
+  assert.equal(normalizeSettings({ away: 'forever' }).away, 'real')
   const hour = 60 * 60 * 1000
-  assert.equal(awayMsOf(10 * 60 * 1000, 'short', 1000), 60 * 1000) // 현실 10분 = 600틱 → 60틱
+  // 현실 3시간 → 집 안 180분 (틱 = ms / tickMs). 시간 흐름·속도와 상관없음
+  assert.equal(awayMsOf(3 * hour, 'real', 1000) / 1000, 180)
+  assert.equal(awayMsOf(3 * hour, 'real', 2000) / 2000, 180)
+  assert.equal(awayMsOf(3 * hour, 'real', 1000, 3) / 1000, 180)
+  // 최대 1시간: 현실 10분(1x 600틱) → 60틱
+  assert.equal(awayMsOf(10 * 60 * 1000, 'short', 1000), 60 * 1000)
   assert.equal(awayMsOf(30 * 1000, 'short', 1000), 30 * 1000)
-  assert.equal(awayMsOf(10 * 60 * 1000, 'short', 2000), 120 * 1000) // 느리게: 60틱 = 현실 120초
+  assert.equal(awayMsOf(10 * 60 * 1000, 'short', 2000), 120 * 1000)
   assert.equal(awayMsOf(hour, 'full', 1000), hour)
+  assert.equal(awayMsOf(hour, 'full', 1000, 3), 3 * hour)
   assert.equal(awayMsOf(hour, 'off', 1000), 0)
 })

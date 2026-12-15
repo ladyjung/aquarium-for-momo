@@ -210,8 +210,8 @@ export default {
       this.positions = this.cur
     },
     // 자리를 비운 만큼 따라잡되, 설정(비운 시간)에 따라 상한을 둔다
-    catchUpAway(ms) {
-      const capped = awayMsOf(ms, this.settings.away, this.tickMs)
+    catchUpAway(ms, speed = 1) {
+      const capped = awayMsOf(ms, this.settings.away, this.tickMs, speed)
       this.acc = 0
       if (capped >= this.tickMs) this.runCatchUp(capped, 1000 / this.tickMs)
       else this.save()
@@ -292,7 +292,7 @@ export default {
         alpha = (now.getSeconds() * 1000 + now.getMilliseconds()) / 60000
       } else if (dt > 60 * 1000 && this.speed > 0) {
         // 탭이 오래 숨겨져 있었다면 부재 따라잡기
-        this.catchUpAway(dt * this.speed)
+        this.catchUpAway(dt, this.speed)
       } else if (this.speed > 0) {
         const tickMs = this.tickMs
         this.acc += Math.min(dt, 1000) * this.speed
