@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeSettings, DEFAULT_SETTINGS, BUBBLE_PRESETS, CHOICES, tickMsOf } from '../src/game/settings.js'
+import { normalizeSettings, DEFAULT_SETTINGS, BUBBLE_PRESETS, CHOICES, tickMsOf, awayMsOf } from '../src/game/settings.js'
 import { exportSave, parseSave } from '../src/game/save.js'
 import { world } from './helpers.js'
 
@@ -51,4 +51,15 @@ test('부재 따라잡기: 시간 흐름이 느리면 같은 현실 시간에 �
   const a = world(); const b = world()
   assert.equal(a.catchUp(hour).ticks, 3600)
   assert.equal(b.catchUp(hour, { ticksPerSecond: 1000 / tickMsOf('slower') }).ticks, 1800)
+})
+
+test('닫아 둔 사이: 기본은 집 안 1시간까지만 따라잡는다', () => {
+  assert.equal(normalizeSettings({}).away, 'short')
+  assert.equal(normalizeSettings({ away: 'forever' }).away, 'short')
+  const hour = 60 * 60 * 1000
+  assert.equal(awayMsOf(10 * 60 * 1000, 'short', 1000), 60 * 1000) // 현실 10분 = 600틱 → 60틱
+  assert.equal(awayMsOf(30 * 1000, 'short', 1000), 30 * 1000)
+  assert.equal(awayMsOf(10 * 60 * 1000, 'short', 2000), 120 * 1000) // 느리게: 60틱 = 현실 120초
+  assert.equal(awayMsOf(hour, 'full', 1000), hour)
+  assert.equal(awayMsOf(hour, 'off', 1000), 0)
 })
