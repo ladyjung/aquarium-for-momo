@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "멈무의 어항 · 산책",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "멈무의 어항 캐릭터들이 브라우저 창 아래를 걸어 다녀요.",
   "icons": {
     "32": "icons/favicon-32.png",
