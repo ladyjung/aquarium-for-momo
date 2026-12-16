@@ -14,6 +14,7 @@ import { pickLine } from './lines.js'
 import { QUIRKS } from './quirks/index.js'
 import * as talk from './talk.js'
 import { wearingFor } from './wear.js'
+import { initMinions, planMinionDay, stepMinions, minionView } from './minions.js'
 
 export const SAVE_VERSION = 1
 export const MAX_CATCHUP_MS = 8 * 60 * 60 * 1000
@@ -210,6 +211,7 @@ export function createWorld({ data, seed = 1, startTime = 6 * 60 + 30, maxLogs =
     w.stats.chars[def.id] = emptyStats()
   }
   social.initRelations(w)
+  w.minions = initMinions(w) // 꼬마 친구 (minions.js, 자기 난수)
   w.weather = initWeather(rng, w.time, weatherWeights(w.cal.season))
 
   // ─── 이동 ───
@@ -1132,6 +1134,7 @@ export function createWorld({ data, seed = 1, startTime = 6 * 60 + 30, maxLogs =
       if (w.time - r.lastMet > 2 * MIN_PER_DAY) r.familiarity = Math.max(0, r.familiarity - 1)
     }
     for (const c of w.list) w.quirk(c, 'onDayStart')
+    planMinionDay(w, day)
     scheduleNote(day)
   }
 
@@ -1212,6 +1215,7 @@ export function createWorld({ data, seed = 1, startTime = 6 * 60 + 30, maxLogs =
         if (cand) startCandidate(c, cand)
       }
     }
+    stepMinions(w)
     talk.stepTalks(w)
     accumulateStats(info)
     trackDiaryMinute(w, info)
@@ -1220,6 +1224,7 @@ export function createWorld({ data, seed = 1, startTime = 6 * 60 + 30, maxLogs =
   // 첫날도 하루 시작 훅을 돈다 (린 편지 굴림 등)
   for (const c of w.list) w.quirk(c, 'onDayStart')
   w.diaryDay = newDiaryDay(w, timeInfo(w.time).day)
+  planMinionDay(w, timeInfo(w.time).day)
   w.calStart = calStartFor(today ? today() : null, timeInfo(w.time).day)
 
   // 시작 시각이 밤잠 시간이면 침대에서 시작
@@ -1245,6 +1250,8 @@ export function createWorld({ data, seed = 1, startTime = 6 * 60 + 30, maxLogs =
       season: { name: w.cal.season, christmas: w.cal.christmas, xmasDay: w.cal.xmasDay, halloween: w.cal.halloween },
       decor: decorView(w.decor),
       outside: w.list.filter((c) => c.node === OUTSIDE).map((c) => c.id),
+      // 지금 누군가를 따라다니는 꼬마 친구 (없으면 null)
+      minion: minionView(w),
       spots: SPOTS.map((sp) => ({ id: sp.id, label: sp.label })),
       now: w.time,
       // 받은 혈맹 쪽지 (최근 30통, 쪽지함 탭용)
@@ -1340,7 +1347,7 @@ export function createWorld({ data, seed = 1, startTime = 6 * 60 + 30, maxLogs =
   w.exportState = () => JSON.parse(JSON.stringify({
     version: SAVE_VERSION, seed: w.seed, time: w.time, rng: rng.getState(), seq: w.seq, rarity: w.rarity,
     weather: w.weather, relations: w.relations, logs: w.logs.slice(-500), diary: w.diary, diaryDay: w.diaryDay, calStart: w.calStart, aiTalks: w.aiTalks, stats: w.stats,
-    episodes: w.episodes, talks: w.talks, talkCooldowns: w.talkCooldowns, spotNpcs: w.spotNpcs, inbox: w.inbox, noteNext: w.noteNext, touches: w.touches, snackDay: w.snackDay, decor: w.decor,
+    episodes: w.episodes, talks: w.talks, talkCooldowns: w.talkCooldowns, spotNpcs: w.spotNpcs, inbox: w.inbox, noteNext: w.noteNext, touches: w.touches, snackDay: w.snackDay, decor: w.decor, minions: w.minions,
     chars: w.list.map((c) => ({
       id: c.id, needs: c.needs, node: c.node, prevNode: c.prevNode, path: c.path, hopLeft: c.hopLeft, hopTotal: c.hopTotal, activity: c.activity,
       history: c.history, lastTags: c.lastTags, memories: c.memories, tried: c.tried, obsession: c.obsession, carrying: c.carrying,
@@ -1357,6 +1364,7 @@ export function createWorld({ data, seed = 1, startTime = 6 * 60 + 30, maxLogs =
     w.calStart = s.calStart ?? calStartFor(w.today ? w.today() : null, timeInfo(s.time).day)
     w.aiTalks = s.aiTalks ?? talk.rebuildAiTalks(s.logs) // 모음 전 세이브는 남은 로그에서 되살린다
     w.episodes = s.episodes ?? []; w.talks = s.talks ?? []; w.talkCooldowns = s.talkCooldowns ?? {}; w.spotNpcs = s.spotNpcs ?? {}; w.inbox = s.inbox ?? []; w.noteNext = s.noteNext ?? null; w.touches = s.touches ?? {}; w.snackDay = s.snackDay ?? { day: 0, n: 0 }; w.decor = { ...emptyDecor(), ...(s.decor ?? {}) } // 대화 기능 전 세이브도 열린다
+    if (s.minions) w.minions = s.minions // 꼬친 전 세이브는 새로 만든 그대로 (오늘 계획은 다음 날부터)
     // 저장 뒤에 새로 들어온 캐릭터·통계 항목은 빈 값으로 채운다
     for (const c of w.list) w.stats.chars[c.id] = { ...emptyStats(), ...(w.stats.chars[c.id] ?? {}) }
     for (const [from, tos] of Object.entries(s.relations)) {

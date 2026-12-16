@@ -8,5 +8,6 @@ import lines from './lines.json'
 import conversations from './conversations.json'
 import notes from './notes.json'
 import gifts from './gifts.json'
+import minions from './minions.json'
 
-export default { characters, actions, interactions, places, events, lines, conversations, notes, gifts }
+export default { characters, actions, interactions, places, events, lines, conversations, notes, gifts, minions }

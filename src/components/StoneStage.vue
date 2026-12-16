@@ -234,6 +234,15 @@
       </g>
     </g>
 
+    <!-- 꼬마 친구 (주인 뒤를 졸졸, stage/minionFollow.js). 사람보다 뒤에 그린다 -->
+    <g v-if="minion" class="minion" :transform="`translate(${minion.x},${minion.y})`" role="img" :aria-label="`${minion.name}: ${ownerShort}을(를) 따라다니는 중`">
+      <title>{{ minion.name }}</title>
+      <ellipse cx="0" cy="1" :rx="minion.pose === 'lie' ? 12 : 9" ry="2.5" fill="#000" :opacity="minion.lift ? 0.16 : 0.26" />
+      <g :transform="`translate(0,${-minion.lift}) scale(${minion.facing < 0 ? -2 : 2},2) translate(-8,-16)`" shape-rendering="crispEdges">
+        <rect v-for="(r, i) in minionArt" :key="i" :x="r[0]" :y="r[1]" :width="r[2]" height="1" :fill="r[3]" />
+      </g>
+    </g>
+
     <!-- 캐릭터 -->
     <g v-for="c in actors" :key="c.id" class="actor" :class="[`pose-${c.pose}`, { calm: reducedMotion }]"
        :transform="`translate(${c.x},${c.y})`" role="button" tabindex="0"
@@ -321,6 +330,7 @@ import { roofSnow, groundSnow, roofLights, seasonParticles, skyClipPoints, DECOR
 
 const GIFT_BUBBLE_H = 32
 import { CHAR_COLORS, spriteFor } from '../sprites.js'
+import { minionRuns } from '../stage/minionArt.js'
 import { accessoryRuns } from '../stage/accessories.js'
 import { toolRuns, bubblesFor, HANDS } from '../stage/tools.js'
 // 비눗방울: 손 근처에서 번갈아 올라온다 (x 시작, 흔들림, 크기, 시작 지연)
@@ -383,6 +393,7 @@ export default {
   props: {
     snapshot: { type: Object, required: true },
     positions: { type: Object, required: true },
+    minion: { type: Object, default: null },
     bubbles: { type: Array, default: () => [] },
     reducedMotion: { type: Boolean, default: false },
     roomLabels: { type: Object, default: () => ({}) },
@@ -396,6 +407,8 @@ export default {
   },
   computed: {
     time() { return this.snapshot.time },
+    minionArt() { return this.minion ? minionRuns(this.minion.id, this.minion.pose, this.minion.frame) : [] },
+    ownerShort() { return this.snapshot.chars.find((c) => c.id === this.minion?.owner)?.short ?? '' },
     pixelRooms() { return PIXEL_ROOMS },
     // 계절 장식 (예전 세이브·스냅샷엔 없을 수 있다)
     decor() { return this.snapshot.decor ?? {} },
