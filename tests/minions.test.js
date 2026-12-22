@@ -16,7 +16,7 @@ function run(days = DAYS, opts = {}) {
 
 test('꼬친: 하루 최대 2번, 한 번에 1마리, 30분~2시간', () => {
   const { w, seen } = run()
-  const appear = w.logs.filter((e) => e.key === 'minion_appear')
+  const appear = w.logs.filter((e) => e.key?.startsWith('minion_') && !e.key.startsWith('minion_leave'))
   assert.ok(appear.length > 0, '6일 동안 한 번도 안 나타났다')
   const perDay = {}
   for (const e of appear) perDay[e.day] = (perDay[e.day] ?? 0) + 1
@@ -69,11 +69,27 @@ test('꼬친 전 세이브: 열자마자 한꺼번에 나타나지 않는다', (
   const b = world()
   b.importState(s)
   b.tick(1)
-  assert.equal(b.logs.filter((e) => e.key === 'minion_appear' && e.tick === b.time).length, 0)
+  assert.equal(b.logs.filter((e) => e.key?.startsWith('minion_') && !e.key.startsWith('minion_leave') && e.tick === b.time).length, 0)
 })
 
 test('꼬친 로그: 이름이 채워진다', () => {
   const w = world()
   w.tick(1440 * 4)
   for (const e of w.logs.filter((x) => x.kind === 'minion')) assert.ok(!e.text.includes('{'), e.text)
+})
+
+test('꼬친: 주인이 알아채는 말을 가끔 한다 (꼬친 이름이 채워진다)', () => {
+  const w = world()
+  w.tick(1440 * 6)
+  const appear = w.logs.filter((e) => e.kind === 'minion' && e.key?.startsWith('minion_') && !e.key.startsWith('minion_leave'))
+  const said = appear.filter((e) => e.speech)
+  assert.ok(said.length > 0, '한 번도 말하지 않았다')
+  for (const e of said) assert.ok(!e.speech.text.includes('{'), e.speech.text)
+})
+
+test('꼬친 일기: 서버가 꼬친 id 로 문장을 만든다', async () => {
+  const { describeFact } = await import('../api/_lib/diary.js')
+  const { loadData } = await import('../data/load-node.js')
+  const t = describeFact({ kind: 'minion', key: 'minion_nutseater', actors: ['thancred'], outcome: null, gift: null, hhmm: '10:03', heard: false }, loadData())
+  assert.equal(t, '10:03 꼬마 친구 너츠이터가 나타나 산크레드를 졸졸 따라다님')
 })

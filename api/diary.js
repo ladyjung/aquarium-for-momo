@@ -8,11 +8,12 @@ import events from '../data/events.json' with { type: 'json' }
 import places from '../data/places.json' with { type: 'json' }
 import notes from '../data/notes.json' with { type: 'json' }
 import gifts from '../data/gifts.json' with { type: 'json' }
+import minions from '../data/minions.json' with { type: 'json' }
 import voices from '../data/voices.json' with { type: 'json' }
 import { DEFAULT_MODEL, makeDailyCap } from './_lib/special.js'
 import { readDiaryRequest, buildDiaryPrompt, geminiDiaryRequest, readGeminiDiary } from './_lib/diary.js'
 
-const data = { characters, interactions, actions, events, places, notes, gifts }
+const data = { characters, interactions, actions, events, places, notes, gifts, minions }
 const allow = makeDailyCap(Number(process.env.DIARY_DAILY_CAP ?? 50))
 const TIMEOUT_MS = 15000
 

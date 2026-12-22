@@ -60,6 +60,7 @@ function lookup(data) {
   put(data.places?.npcs, 'n')
   put(data.notes?.notes, 'note')
   put(data.gifts?.items, 'g')
+  put(data.minions?.minions, 'm')
   const evByLines = new Map(arr(data.events?.events).map((e) => [e.lines, e]))
   const chars = Object.fromEntries(data.characters.characters.map((c) => [c.id, c]))
   const actionLabel = (key) => {
@@ -97,6 +98,7 @@ export function describeFact(f, data, L = lookup(data)) {
     case 'event': { const ev = L.evByLines.get(f.key); if (ev) text = `집에 생긴 일: ${ev.label}`; break }
     case 'npc': { const n = L.byId.get(`n:${(f.key ?? '').replace(/^npc_/, '')}`); if (n && a) text = `${a}가 바깥에서 ${n.short ?? n.name}을(를) 만남`; break }
     case 'note': { const n = L.byId.get(`note:${(f.key ?? '').replace(/^note_/, '')}`); const from = n?.from ? L.byId.get(`n:${n.from}`)?.short : null; text = `혈맹 쪽지가 옴${from ? ` (${from})` : ''}`; break }
+    case 'minion': { const m = L.byId.get(`m:${(f.key ?? '').replace(/^minion_/, '')}`); if (m && a) text = `꼬마 친구 ${m.name}가 나타나 ${a}를 졸졸 따라다님`; break }
     case 'fall': if (a) text = `${a}가 자다가 침대에서 떨어짐 (쿵!)`; break
     case 'laugh': if (a) text = `${a}가 웃음이 터짐`; break
     case 'obsession': if (a) text = `${a}가 무언가에 푹 빠짐`; break
