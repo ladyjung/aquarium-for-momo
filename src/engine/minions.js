@@ -4,8 +4,10 @@
 import { createRng } from './rng.js'
 import { MIN_PER_DAY } from './clock.js'
 import { OUTSIDE } from './movement.js'
+import { pickLine } from './lines.js'
 
 const LIKE_MUL = 2
+const NOTICE_CHANCE = 0.7
 
 export function initMinions(w) {
   const rng = createRng(`${w.seed}:minions`)
@@ -54,8 +56,15 @@ function appear(w, r, rules) {
   const m = w.minions
   m.active = { id: def.id, owner: owner.id, from: w.time, until: w.time + r.int(a, b), sleeping: false }
   m.seen[def.id] = (m.seen[def.id] ?? 0) + 1
-  w.log({ kind: 'minion', importance: 2, actors: [owner.id], key: 'minion_appear', text: '{item}이(가) 나타나 {name}을(를) 졸졸 따라다닌다',
+  // 키에 꼬친 id 를 넣는다: 일기 서버가 이름을 찾는다 (api/_lib/diary.js)
+  w.log({ kind: 'minion', importance: 2, actors: [owner.id], key: `minion_${def.id}`, rareKey: 'minion_appear', text: '{item}이(가) 나타나 {name}을(를) 졸졸 따라다닌다',
     tokens: { item: def.name, name: owner.short } })
+  // 주인이 알아챈다 (자기 말투로 한 줄). 꼬친 난수만 쓰고, 말투 거르기·옆사람 반응(본 난수를 쓰는 것)은 건너뛴다
+  if (r.chance(NOTICE_CHANCE)) {
+    const text = pickLine(w.data.lines, r, `minion_noticed_${def.id}`, owner.id, { name: owner.short, item: def.name })
+      ?? pickLine(w.data.lines, r, 'minion_noticed', owner.id, { name: owner.short, item: def.name })
+    if (text) w.speak(owner, text, { raw: true })
+  }
 }
 
 function leave(w, why) {
