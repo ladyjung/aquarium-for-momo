@@ -1,0 +1,44 @@
+{
+  "_comment": "꼬마 친구(꼬친). likes: 따라갈 사람을 고를 때 가중치 x2. flying: 바닥에서 조금 떠서 날갯짓",
+  "minions": [
+    {
+      "id": "punuti",
+      "name": "푸누티",
+      "flying": false,
+      "likes": [
+        "momo"
+      ]
+    },
+    {
+      "id": "nutseater",
+      "name": "너츠이터",
+      "flying": false,
+      "likes": [
+        "thancred",
+        "tei"
+      ]
+    },
+    {
+      "id": "starbird",
+      "name": "별새",
+      "flying": true,
+      "likes": [
+        "khice"
+      ]
+    }
+  ],
+  "rules": {
+    "perDay": [
+      0,
+      2
+    ],
+    "durationMinutes": [
+      30,
+      120
+    ],
+    "fromHour": 8,
+    "toHour": 21,
+    "followOutside": true,
+    "sleepWithOwner": 0.5
+  }
+}

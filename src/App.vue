@@ -24,7 +24,7 @@
           {{ p.label }}<span v-if="p.count" class="dot" :aria-label="`${p.count}명 있음`">{{ p.count }}</span>
         </button>
       </nav>
-      <StoneStage v-if="view === 'home'" :ui-scale="uiScale" :snapshot="snapshot" :positions="positions" :bubbles="bubbles" :reduced-motion="calm"
+      <StoneStage v-if="view === 'home'" :ui-scale="uiScale" :snapshot="snapshot" :positions="positions" :minion="minionPos" :bubbles="bubbles" :reduced-motion="calm"
                   :room-labels="roomLabels" :name-tags="settings.nameTags" :selected-id="selectedId"
                   @select="selectedId = $event" />
       <OutsideStage v-else-if="viewSpot" :spot="viewSpot" :snapshot="snapshot" :ui-scale="uiScale" :reduced-motion="calm" :bubbles="bubbles"
@@ -54,6 +54,7 @@ import { createWorld } from './engine/engine.js'
 import { computeTargets } from './stage/positions.js'
 import { spreadOffsets, stageItem, fitOffset } from './stage/overlap.js'
 import { gaitOf } from './stage/emotes.js'
+import { createFollow, stepFollow } from './stage/minionFollow.js'
 import { ACT_FRAME_MS } from './sprites.js'
 import { frameRoute, pointOnRoute, routeLength, remainingRoute, destOf, WALK_PX_PER_MIN } from './stage/routes.js'
 import { loadSave, writeSave, clearSave, exportSave, parseSave, storeSave } from './game/save.js'
@@ -84,6 +85,7 @@ export default {
       snapshot: null,
       view: 'home', // 지켜보는 장소: 'home' 또는 바깥 장소 id
       positions: {},
+      minionPos: null, // 꼬마 친구 화면 위치 (stage/minionFollow.js)
       bubbles: [],
       feed: [],
       diary: [],
@@ -337,6 +339,7 @@ export default {
       }
       this.spread(pos, dt)
       this.positions = pos
+      this.minionPos = this.stepMinion(pos, ts)
       const now = performance.now()
       if (this.bubbles.some((b) => b.until <= now)) this.bubbles = this.bubbles.filter((b) => b.until > now)
       this.follow(ts)
@@ -374,6 +377,15 @@ export default {
     },
     // 같은 방에서 겹친 캐릭터를 옆으로 벌린다 (같이 걸어갈 때 한 명이 가려지지 않게). 화면 전용, 부드럽게 따라간다
     // 걷는 사람끼리·멈춘 사람끼리만 벌리고(지나가는 사람이 자는 사람을 밀지 않게), 벽 너머·계단 허공으로는 밀지 않는다
+    // 꼬마 친구: 주인 0.5초 뒤를 따라간다. 다른 꼬친(또는 새로 나타남)이면 처음부터
+    stepMinion(pos, ts) {
+      const m = this.snapshot?.minion
+      if (!m) { this.minionFollow = null; return null }
+      const key = `${m.id}:${m.from}`
+      if (this.minionFollow?.key !== key) { this.minionFollow = createFollow(m.from + 1); this.minionFollow.key = key }
+      const p = stepFollow(this.minionFollow, pos[m.owner], ts, { sleeping: m.sleeping, flying: m.flying })
+      return p.hidden ? null : { ...p, id: m.id, name: m.name, owner: m.owner, flying: m.flying }
+    },
     spread(pos, dt) {
       const foot = (p) => (p.pose !== 'walk' && p.baseY != null && p.baseY - p.y >= 0 && p.baseY - p.y <= 31 ? p.baseY : p.y) // 침대·소파 위면 바닥 높이
       const items = Object.entries(pos).filter(([, p]) => !p.hidden).map(([id, p]) => stageItem(id, p.x, foot(p), p.pose === 'walk', p.pose === 'lie'))

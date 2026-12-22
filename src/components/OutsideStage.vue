@@ -93,6 +93,15 @@
         </template>
       </g>
     </g>
+    <!-- 꼬마 친구: 바깥에서는 주인 옆에 가만히 (날개 달린 애는 조금 떠서 날갯짓) -->
+    <g v-if="minion" class="minion" :transform="`translate(${minion.x},${minion.y})`" role="img" :aria-label="`${minion.name}: ${minion.ownerShort}을(를) 따라다니는 중`">
+      <title>{{ minion.name }}</title>
+      <ellipse cx="0" cy="1" :rx="(minion.img?.w ?? 24) / 3" ry="2.5" fill="#000" :opacity="minion.flying ? 0.16 : 0.26" />
+      <g v-if="minion.img" :transform="`translate(0,${minion.flying ? -6 : 0}) scale(${minion.flip ? -1 : 1},1)`" :class="{ 'minion-flap': minion.flying && !reducedMotion }">
+        <image :href="minion.img.href" :x="-minion.img.w / 2" :y="-minion.img.h" :width="minion.img.w" :height="minion.img.h" style="image-rendering: pixelated" />
+      </g>
+    </g>
+
     <!-- 온천: 물이 몸을 가린다 + 김 -->
     <template v-if="spot.id === 'spa'">
       <path :d="waterFront" fill="url(#spa-water)" :filter="tint ? `url(#tint-${spot.id})` : null" />
@@ -127,6 +136,8 @@
 <script>
 import { spriteFor, CHAR_COLORS } from '../sprites.js'
 import { accessoryRuns } from '../stage/accessories.js'
+import { minionSprite, flipFor } from '../stage/minionArt.js'
+import { BESIDE } from '../stage/minionFollow.js'
 import { placeBubbles } from '../stage/overlap.js'
 import PixelBubble, { bubbleSize } from './PixelBubble.vue'
 import EmoteIcon from './EmoteIcon.vue'
@@ -228,6 +239,14 @@ export default {
       })
     },
     inWater() { return this.spot.id === 'spa' },
+    // 따라다니는 주인이 이 장소에 있으면 그 옆 (뒤쪽 = 가운데에서 먼 쪽)
+    minion() {
+      const m = this.snapshot.minion
+      const owner = m && this.actors.find((a) => a.id === m.owner)
+      if (!owner) return null
+      const side = owner.x >= W / 2 ? 1 : -1
+      return { ...m, ownerShort: owner.short, x: owner.x + side * (BESIDE + 6), y: owner.y, img: minionSprite(m.id), flip: flipFor(m.id, -side) }
+    },
     groundY() { return this.inWater ? POOL.cy + 4 : this.spot.id === 'lake' ? GROUND + 150 : GROUND + 70 },
     guests() {
       const people = this.snapshot.npcs?.[this.spot.id]?.people ?? []
@@ -302,6 +321,8 @@ export default {
 <style scoped>
 .speech { pointer-events: none; }
 .pixel { image-rendering: pixelated; }
+.minion-flap image { animation: minion-flap 0.5s steps(2) infinite; }
+@keyframes minion-flap { 50% { transform: translateY(-2px); } }
 .glow { mix-blend-mode: screen; pointer-events: none; }
 .speech-text { font: 14px 'Gowun Dodum', sans-serif; fill: #231d18; }
 .speech-text.gesture { font-style: italic; fill: #5a4a3c; }

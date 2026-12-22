@@ -299,6 +299,15 @@
       </g>
     </g>
 
+    <!-- 꼬마 친구 (주인 뒤를 졸졸, stage/minionFollow.js). 사람보다 앞에 그린다 -->
+    <g v-if="minion" class="minion" :transform="`translate(${minion.x},${minion.y})`" role="img" :aria-label="`${minion.name}: ${ownerShort}을(를) 따라다니는 중`">
+      <title>{{ minion.name }}</title>
+      <ellipse cx="0" cy="1" :rx="(minionImg?.w ?? 24) / 3" ry="2.5" fill="#000" :opacity="minion.lift ? 0.16 : 0.26" />
+      <g v-if="minionImg" :transform="`translate(0,${-minion.lift - (minion.pose === 'walk' && minion.frame ? 1 : 0)}) scale(${flipFor(minion.id, minion.facing) ? -1 : 1},1)`">
+        <image :href="minionImg.href" :x="-minionImg.w / 2" :y="-minionImg.h" :width="minionImg.w" :height="minionImg.h" class="pixel" style="image-rendering: pixelated" />
+      </g>
+    </g>
+
     <!-- 말풍선: 캐릭터보다 위에 그리고, 서로 겹치면 위로 쌓는다 (꼬리는 말하는 사람 머리로) -->
     <!-- 꼬리를 먼저 다 그려서, 위로 쌓인 풍선의 긴 꼬리가 아래 풍선 글자를 가리지 않게 한다 -->
     <PixelBubble v-for="b in bubbleLayer" :key="`t-${b.id}`" part="tail" v-bind="b.px"
@@ -321,6 +330,7 @@ import { roofSnow, groundSnow, roofLights, seasonParticles, skyClipPoints, DECOR
 
 const GIFT_BUBBLE_H = 32
 import { CHAR_COLORS, spriteFor } from '../sprites.js'
+import { minionSprite, flipFor } from '../stage/minionArt.js'
 import { accessoryRuns } from '../stage/accessories.js'
 import { toolRuns, bubblesFor, HANDS } from '../stage/tools.js'
 // 비눗방울: 손 근처에서 번갈아 올라온다 (x 시작, 흔들림, 크기, 시작 지연)
@@ -383,6 +393,7 @@ export default {
   props: {
     snapshot: { type: Object, required: true },
     positions: { type: Object, required: true },
+    minion: { type: Object, default: null },
     bubbles: { type: Array, default: () => [] },
     reducedMotion: { type: Boolean, default: false },
     roomLabels: { type: Object, default: () => ({}) },
@@ -396,6 +407,8 @@ export default {
   },
   computed: {
     time() { return this.snapshot.time },
+    minionImg() { return this.minion ? minionSprite(this.minion.id) : null },
+    ownerShort() { return this.snapshot.chars.find((c) => c.id === this.minion?.owner)?.short ?? '' },
     pixelRooms() { return PIXEL_ROOMS },
     // 계절 장식 (예전 세이브·스냅샷엔 없을 수 있다)
     decor() { return this.snapshot.decor ?? {} },
@@ -536,6 +549,7 @@ export default {
     },
   },
   methods: {
+    flipFor,
     roomFill(id) {
       return ROOM_FILL[id] ?? '#5b5650'
     },
