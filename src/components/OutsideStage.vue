@@ -77,10 +77,9 @@
     <!-- 꼬마 친구: 바깥에서는 주인 옆에 가만히 (날개 달린 애는 조금 떠서 날갯짓) -->
     <g v-if="minion" class="minion" :transform="`translate(${minion.x},${minion.y})`" role="img" :aria-label="`${minion.name}: ${minion.ownerShort}을(를) 따라다니는 중`">
       <title>{{ minion.name }}</title>
-      <ellipse cx="0" cy="1" rx="9" ry="2.5" fill="#000" :opacity="minion.flying ? 0.16 : 0.26" />
-      <g :transform="`translate(0,${minion.flying ? -6 : 0}) scale(2,2) translate(-8,-16)`" shape-rendering="crispEdges"
-         :class="{ 'minion-flap': minion.flying && !reducedMotion }">
-        <rect v-for="(r, i) in minion.art" :key="i" :x="r[0]" :y="r[1]" :width="r[2]" height="1" :fill="r[3]" />
+      <ellipse cx="0" cy="1" :rx="(minion.img?.w ?? 24) / 3" ry="2.5" fill="#000" :opacity="minion.flying ? 0.16 : 0.26" />
+      <g v-if="minion.img" :transform="`translate(0,${minion.flying ? -6 : 0}) scale(${minion.flip ? -1 : 1},1)`" :class="{ 'minion-flap': minion.flying && !reducedMotion }">
+        <image :href="minion.img.href" :x="-minion.img.w / 2" :y="-minion.img.h" :width="minion.img.w" :height="minion.img.h" style="image-rendering: pixelated" />
       </g>
     </g>
 
@@ -137,7 +136,7 @@
 <script>
 import { spriteFor, CHAR_COLORS } from '../sprites.js'
 import { accessoryRuns } from '../stage/accessories.js'
-import { minionRuns } from '../stage/minionArt.js'
+import { minionSprite, flipFor } from '../stage/minionArt.js'
 import { BESIDE } from '../stage/minionFollow.js'
 import { placeBubbles } from '../stage/overlap.js'
 import PixelBubble, { bubbleSize } from './PixelBubble.vue'
@@ -246,8 +245,7 @@ export default {
       const owner = m && this.actors.find((a) => a.id === m.owner)
       if (!owner) return null
       const side = owner.x >= W / 2 ? 1 : -1
-      const pose = m.sleeping ? 'lie' : 'stand'
-      return { ...m, ownerShort: owner.short, x: owner.x + side * (BESIDE + 12), y: owner.y, art: minionRuns(m.id, pose, 0) }
+      return { ...m, ownerShort: owner.short, x: owner.x + side * (BESIDE + 6), y: owner.y, img: minionSprite(m.id), flip: flipFor(m.id, -side) }
     },
     groundY() { return this.inWater ? POOL.cy + 4 : this.spot.id === 'lake' ? GROUND + 150 : GROUND + 70 },
     guests() {
@@ -323,8 +321,8 @@ export default {
 <style scoped>
 .speech { pointer-events: none; }
 .pixel { image-rendering: pixelated; }
-.minion-flap { animation: minion-flap 0.5s steps(2) infinite; }
-@keyframes minion-flap { 50% { transform: translate(0, -8px) scale(2, 2) translate(-8px, -16px); } }
+.minion-flap image { animation: minion-flap 0.5s steps(2) infinite; }
+@keyframes minion-flap { 50% { transform: translateY(-2px); } }
 .glow { mix-blend-mode: screen; pointer-events: none; }
 .speech-text { font: 14px 'Gowun Dodum', sans-serif; fill: #231d18; }
 .speech-text.gesture { font-style: italic; fill: #5a4a3c; }

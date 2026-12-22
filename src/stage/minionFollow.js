@@ -1,8 +1,8 @@
 // 꼬마 친구가 주인 뒤를 졸졸 따라가는 화면 위치. 화면 전용 — 엔진은 "누구를 따라가나"만 안다.
 // 주인의 지난 위치를 기록해 두고 0.5초 전 자리를 뒤따라간다 (계단·방 이동도 주인이 걸은 길 그대로)
 export const LAG_MS = 500
-export const BEHIND = 14 // 주인 발 뒤 거리
-export const BESIDE = 22 // 주인이 멈춰 있을 때 옆자리
+export const BEHIND = 24 // 주인 발 뒤 거리
+export const BESIDE = 32 // 주인이 멈춰 있을 때 옆자리
 const SPEED = 0.16 // px/ms 를 넘게는 안 움직인다 (걸음 보간)
 const SNAP = 220 // 이만큼 멀어지면 (부재 따라잡기 등) 그냥 옮긴다
 const LOOK_EVERY = [7000, 14000]
