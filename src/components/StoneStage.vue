@@ -234,15 +234,6 @@
       </g>
     </g>
 
-    <!-- 꼬마 친구 (주인 뒤를 졸졸, stage/minionFollow.js). 사람보다 뒤에 그린다 -->
-    <g v-if="minion" class="minion" :transform="`translate(${minion.x},${minion.y})`" role="img" :aria-label="`${minion.name}: ${ownerShort}을(를) 따라다니는 중`">
-      <title>{{ minion.name }}</title>
-      <ellipse cx="0" cy="1" :rx="(minionImg?.w ?? 24) / 3" ry="2.5" fill="#000" :opacity="minion.lift ? 0.16 : 0.26" />
-      <g v-if="minionImg" :transform="`translate(0,${-minion.lift - (minion.pose === 'walk' && minion.frame ? 1 : 0)}) scale(${flipFor(minion.id, minion.facing) ? -1 : 1},1)`">
-        <image :href="minionImg.href" :x="-minionImg.w / 2" :y="-minionImg.h" :width="minionImg.w" :height="minionImg.h" class="pixel" style="image-rendering: pixelated" />
-      </g>
-    </g>
-
     <!-- 캐릭터 -->
     <g v-for="c in actors" :key="c.id" class="actor" :class="[`pose-${c.pose}`, { calm: reducedMotion }]"
        :transform="`translate(${c.x},${c.y})`" role="button" tabindex="0"
@@ -305,6 +296,15 @@
       </g>
       <g v-else-if="c.icon && !c.bubble" :transform="`translate(${c.pose === 'lie' ? 18 : 0},${-c.h - 18 * uiScale}) scale(${uiScale})`" class="icon-bubble">
         <PixelBubble :w="c.iconW" :h="22" :lines="[c.icon]" :tx="0" :ty="6" :base="0" transform="translate(0,7)" />
+      </g>
+    </g>
+
+    <!-- 꼬마 친구 (주인 뒤를 졸졸, stage/minionFollow.js). 사람보다 앞에 그린다 -->
+    <g v-if="minion" class="minion" :transform="`translate(${minion.x},${minion.y})`" role="img" :aria-label="`${minion.name}: ${ownerShort}을(를) 따라다니는 중`">
+      <title>{{ minion.name }}</title>
+      <ellipse cx="0" cy="1" :rx="(minionImg?.w ?? 24) / 3" ry="2.5" fill="#000" :opacity="minion.lift ? 0.16 : 0.26" />
+      <g v-if="minionImg" :transform="`translate(0,${-minion.lift - (minion.pose === 'walk' && minion.frame ? 1 : 0)}) scale(${flipFor(minion.id, minion.facing) ? -1 : 1},1)`">
+        <image :href="minionImg.href" :x="-minionImg.w / 2" :y="-minionImg.h" :width="minionImg.w" :height="minionImg.h" class="pixel" style="image-rendering: pixelated" />
       </g>
     </g>
 

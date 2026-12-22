@@ -74,15 +74,6 @@
       </g>
     </g>
 
-    <!-- 꼬마 친구: 바깥에서는 주인 옆에 가만히 (날개 달린 애는 조금 떠서 날갯짓) -->
-    <g v-if="minion" class="minion" :transform="`translate(${minion.x},${minion.y})`" role="img" :aria-label="`${minion.name}: ${minion.ownerShort}을(를) 따라다니는 중`">
-      <title>{{ minion.name }}</title>
-      <ellipse cx="0" cy="1" :rx="(minion.img?.w ?? 24) / 3" ry="2.5" fill="#000" :opacity="minion.flying ? 0.16 : 0.26" />
-      <g v-if="minion.img" :transform="`translate(0,${minion.flying ? -6 : 0}) scale(${minion.flip ? -1 : 1},1)`" :class="{ 'minion-flap': minion.flying && !reducedMotion }">
-        <image :href="minion.img.href" :x="-minion.img.w / 2" :y="-minion.img.h" :width="minion.img.w" :height="minion.img.h" style="image-rendering: pixelated" />
-      </g>
-    </g>
-
     <!-- 캐릭터 -->
     <g v-for="c in actors" :key="c.id" class="actor" :class="{ calm: reducedMotion }" :transform="`translate(${c.x},${c.y})`"
        role="button" tabindex="0" :aria-label="`${c.short}: ${c.label}. 눌러서 상태 보기`"
@@ -102,6 +93,15 @@
         </template>
       </g>
     </g>
+    <!-- 꼬마 친구: 바깥에서는 주인 옆에 가만히 (날개 달린 애는 조금 떠서 날갯짓) -->
+    <g v-if="minion" class="minion" :transform="`translate(${minion.x},${minion.y})`" role="img" :aria-label="`${minion.name}: ${minion.ownerShort}을(를) 따라다니는 중`">
+      <title>{{ minion.name }}</title>
+      <ellipse cx="0" cy="1" :rx="(minion.img?.w ?? 24) / 3" ry="2.5" fill="#000" :opacity="minion.flying ? 0.16 : 0.26" />
+      <g v-if="minion.img" :transform="`translate(0,${minion.flying ? -6 : 0}) scale(${minion.flip ? -1 : 1},1)`" :class="{ 'minion-flap': minion.flying && !reducedMotion }">
+        <image :href="minion.img.href" :x="-minion.img.w / 2" :y="-minion.img.h" :width="minion.img.w" :height="minion.img.h" style="image-rendering: pixelated" />
+      </g>
+    </g>
+
     <!-- 온천: 물이 몸을 가린다 + 김 -->
     <template v-if="spot.id === 'spa'">
       <path :d="waterFront" fill="url(#spa-water)" :filter="tint ? `url(#tint-${spot.id})` : null" />
